@@ -2,14 +2,26 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from slicer import (
-    vtkMRMLMarkupsROINode,
-    vtkMRMLVolumeNode,
-    vtkMRMLVolumePropertyNode,
-    vtkMRMLVolumeRenderingDisplayNode,
-    vtkSlicerCropVolumeLogic,
-    vtkSlicerVolumeRenderingLogic,
-)
+# Try to import volume rendering classes (may not be available on all platforms)
+try:
+    from slicer import (
+        vtkMRMLMarkupsROINode,
+        vtkMRMLVolumeNode,
+        vtkMRMLVolumePropertyNode,
+        vtkMRMLVolumeRenderingDisplayNode,
+        vtkSlicerCropVolumeLogic,
+        vtkSlicerVolumeRenderingLogic,
+    )
+    VOLUME_RENDERING_AVAILABLE = True
+except ImportError:
+    # Volume rendering not available - create stubs
+    VOLUME_RENDERING_AVAILABLE = False
+    vtkMRMLMarkupsROINode = None
+    vtkMRMLVolumeNode = None
+    vtkMRMLVolumePropertyNode = None
+    vtkMRMLVolumeRenderingDisplayNode = None
+    vtkSlicerCropVolumeLogic = None
+    vtkSlicerVolumeRenderingLogic = None
 
 from trame_slicer.utils import SlicerWrapper
 
@@ -19,7 +31,8 @@ if TYPE_CHECKING:
     from .slicer_app import SlicerApp
 
 
-class VolumeRendering(SlicerWrapper[vtkSlicerVolumeRenderingLogic]):
+if VOLUME_RENDERING_AVAILABLE:
+    class VolumeRendering(SlicerWrapper[vtkSlicerVolumeRenderingLogic]):
     """
     Simple facade for volume rendering logic.
     """
@@ -287,3 +300,15 @@ class VolumeRendering(SlicerWrapper[vtkSlicerVolumeRenderingLogic]):
         opacity_f.AddPoint(gradient_threshold_hu, 0)
         opacity_f.AddPoint(gradient_threshold_hu + 1, opacity)
         volume_display_node.SetVisibility(opacity >= 0.01)
+else:
+    # Stub VolumeRendering class when volume rendering is not available
+    class VolumeRendering:
+        """Stub class - volume rendering not available on this platform."""
+        
+        def __init__(self, slicer_app):
+            import warnings
+            warnings.warn("Volume rendering is not available on this platform. Some features will be disabled.")
+            self._scene = None
+        
+        def __getattr__(self, name):
+            raise AttributeError(f"Volume rendering is not available. Cannot access '{name}'.")

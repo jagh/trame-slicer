@@ -28,3 +28,12 @@ __pycache__
 
 coverage.*
 /.coverage
+
+# wheel
+vtk_mrml-*.whl
+
+# notes
+CONTRIBUTION_SUMMARY.md
+FORK_AND_COMMIT_GUIDE.md
+GIT_QUICK_COMMANDS.md
+examples/JUPYTER_NOTEBOOK_GUIDE.md 

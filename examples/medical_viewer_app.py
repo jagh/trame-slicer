@@ -1,3 +1,6 @@
+#import os
+#os.add_dll_directory(r"C:\Users\jagh1\anaconda3\envs\trame-slicer-py310\lib\site-packages\vtkmodules")
+
 from trame.app import get_server
 from trame.app.testing import enable_testing
 from trame.decorators import TrameApp

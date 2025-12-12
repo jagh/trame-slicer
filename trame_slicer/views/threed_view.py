@@ -26,8 +26,15 @@ from slicer import (
     vtkMRMLViewDisplayableManager,
     vtkMRMLViewLogic,
     vtkMRMLViewNode,
-    vtkMRMLVolumeRenderingDisplayableManager,
 )
+
+# Try to import volume rendering (may not be available on all platforms)
+try:
+    from slicer import vtkMRMLVolumeRenderingDisplayableManager
+    VOLUME_RENDERING_AVAILABLE = True
+except ImportError:
+    vtkMRMLVolumeRenderingDisplayableManager = None
+    VOLUME_RENDERING_AVAILABLE = False
 from vtkmodules.vtkRenderingCore import vtkInteractorStyle3D
 
 from .abstract_view import AbstractView
@@ -86,7 +93,6 @@ class ThreeDView(RenderView):
         self.renderer().SetUseDepthPeelingForVolumes(True)
 
         managers = [
-            vtkMRMLVolumeRenderingDisplayableManager,
             vtkMRMLCameraDisplayableManager,
             vtkMRMLViewDisplayableManager,
             vtkMRMLModelDisplayableManager,
@@ -101,6 +107,10 @@ class ThreeDView(RenderView):
             vtkMRMLLinearTransformsDisplayableManager,
             vtkMRMLColorLegendDisplayableManager,
         ]
+        
+        # Add volume rendering manager if available
+        if VOLUME_RENDERING_AVAILABLE:
+            managers.insert(0, vtkMRMLVolumeRenderingDisplayableManager)
 
         self._initialize_displayable_manager_group(vtkMRMLThreeDViewDisplayableManagerFactory, app_logic, managers)
         self._interactor_observer = vtkMRMLThreeDViewInteractorStyle()
