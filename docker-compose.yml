@@ -1,0 +1,74 @@
+# Docker Compose for trame-slicer
+# 
+# Usage:
+#   - JupyterLab (default):        docker-compose up
+#   - Medical Viewer App:          docker-compose --profile viewer up
+#   - Segmentation App:            docker-compose --profile segmentation up
+#   - Both Apps:                   docker-compose --profile viewer --profile segmentation up
+
+services:
+  # JupyterLab service (default)
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trame-slicer:latest
+    container_name: trame-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./data:/data
+      - ./examples:/app/examples
+      - ./notebooks:/app/notebooks
+    environment:
+      - VTK_USE_OFFSCREEN=1
+      - MESA_GL_VERSION_OVERRIDE=3.3
+      - LIBGL_ALWAYS_SOFTWARE=1
+      - JUPYTER_ENABLE_LAB=yes
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --allow-root --no-browser
+    restart: unless-stopped
+    profiles:
+      - jupyter
+
+  # Medical Viewer App
+  medical-viewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trame-slicer:latest
+    container_name: trame-medical-viewer
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./examples:/app/examples
+    environment:
+      - VTK_USE_OFFSCREEN=1
+      - MESA_GL_VERSION_OVERRIDE=3.3
+      - LIBGL_ALWAYS_SOFTWARE=1
+    command: python examples/medical_viewer_app.py --port 8080 --host 0.0.0.0 --server
+    restart: unless-stopped
+    profiles:
+      - viewer
+
+  # Segmentation App  
+  segmentation-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trame-slicer:latest
+    container_name: trame-segmentation-app
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./data:/data
+      - ./examples:/app/examples
+    environment:
+      - VTK_USE_OFFSCREEN=1
+      - MESA_GL_VERSION_OVERRIDE=3.3
+      - LIBGL_ALWAYS_SOFTWARE=1
+    command: python examples/segmentation_app.py --port 8081 --host 0.0.0.0 --server
+    restart: unless-stopped
+    profiles:
+      - segmentation
+

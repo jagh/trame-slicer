@@ -1,0 +1,47 @@
+# Development Dockerfile - Faster builds for testing
+FROM python:3.10-slim
+
+# Environment
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    VTK_USE_OFFSCREEN=1 \
+    MESA_GL_VERSION_OVERRIDE=3.3 \
+    LIBGL_ALWAYS_SOFTWARE=1
+
+# Install only essential system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libosmesa6 \
+    libgl1-mesa-glx \
+    libglu1-mesa \
+    libgomp1 \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python packages
+RUN pip install --no-cache-dir \
+    jupyter \
+    jupyterlab \
+    nibabel \
+    SimpleITK \
+    matplotlib \
+    numpy \
+    trame \
+    trame-vtk \
+    trame-vuetify
+
+# Download vtk_mrml wheel
+RUN wget -q https://github.com/KitwareMedical/trame-slicer/releases/download/v1.4.0/vtk_mrml-9.4.0-cp310-cp310-manylinux_2_35_x86_64.whl && \
+    pip install --no-cache-dir vtk_mrml-9.4.0-cp310-cp310-manylinux_2_35_x86_64.whl && \
+    rm vtk_mrml-9.4.0-cp310-cp310-manylinux_2_35_x86_64.whl
+
+# Mount source code as volume (no copy)
+VOLUME ["/app"]
+
+# Ports
+EXPOSE 8888 8080
+
+# Simple entrypoint
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--ServerApp.token=''", "--ServerApp.password=''"]
+
